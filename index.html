@@ -1,0 +1,221 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Half Adder Simulator</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <h1>Half Adder Calculator</h1>
+</header>
+
+<main class="container">
+
+    <div class="top-grid">
+
+        <!-- INPUT CARD -->
+        <section class="card input-card">
+
+            <h2>Set the Inputs</h2>
+
+            <div class="input-controls">
+
+                <div class="input-item">
+                    <h3>INPUT A</h3>
+                    <button id="inputA" class="input-btn"
+                        onclick="toggleInput('A')">0</button>
+                </div>
+
+                <div class="input-item">
+                    <h3>INPUT B</h3>
+                    <button id="inputB" class="input-btn"
+                        onclick="toggleInput('B')">0</button>
+                </div>
+
+            </div>
+
+            <p class="hint">Click the buttons to switch between 0 and 1.</p>
+
+            <button class="reset-btn" onclick="resetAll()">
+                ↻ Reset Inputs
+            </button>
+
+        </section>
+
+        <!-- RESULT CARD -->
+        <section class="card result-card">
+
+            <h2>Results</h2>
+            <p class="result-subtitle">Output of the half adder</p>
+
+            <div class="result-grid">
+
+                <div class="result-box">
+                    <h3>SUM</h3>
+                    <div id="sum" class="result-value">0</div>
+                </div>
+
+                <div class="result-box">
+                    <h3>CARRY</h3>
+                    <div id="carry" class="result-value">0</div>
+                </div>
+
+            </div>
+
+            <div class="calculation">
+                Binary Addition: <span id="calculation">0 + 0</span>
+            </div>
+
+            <div class="formulas">
+                Sum = A XOR B | Carry = A AND B
+            </div>
+
+        </section>
+
+    </div>
+
+    <!-- TRUTH TABLE -->
+    <div class="bottom-grid">
+
+        <section class="card">
+
+            <h2>Half Adder Truth Table</h2>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Input A</th>
+                        <th>Input B</th>
+                        <th>Sum</th>
+                        <th>Carry</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr id="row00">
+                        <td>0</td><td>0</td><td>0</td><td>0</td>
+                    </tr>
+
+                    <tr id="row01">
+                        <td>0</td><td>1</td><td>1</td><td>0</td>
+                    </tr>
+
+                    <tr id="row10">
+                        <td>1</td><td>0</td><td>1</td><td>0</td>
+                    </tr>
+
+                    <tr id="row11">
+                        <td>1</td><td>1</td><td>0</td><td>1</td>
+                    </tr>
+                </tbody>
+            </table>
+
+        </section>
+
+    </div>
+
+</main>
+
+<script>
+
+// 1. Declare input variables
+let A = 0;
+let B = 0;
+
+// 2. Two-dimensional array for truth table
+// Format: [Input A, Input B, Sum, Carry]
+
+const truthTable = [
+    [0, 0, 0, 0],
+    [0, 1, 1, 0],
+    [1, 0, 1, 0],
+    [1, 1, 0, 1]
+];
+
+// 3. Toggle input buttons
+function toggleInput(input) {
+
+    if (input === 'A') {
+        A = A === 0 ? 1 : 0;
+    } else {
+        B = B === 0 ? 1 : 0;
+    }
+
+    updateDisplay();
+}
+
+// 4. Calculate outputs using the array
+function updateDisplay() {
+
+    let sum = 0;
+    let carry = 0;
+
+    // Search the array for matching inputs
+    for (let i = 0; i < truthTable.length; i++) {
+
+        if (truthTable[i][0] === A &&
+            truthTable[i][1] === B) {
+
+            sum = truthTable[i][2];
+            carry = truthTable[i][3];
+
+            break;
+        }
+    }
+
+    // Update input buttons
+    document.getElementById('inputA').innerText = A;
+    document.getElementById('inputB').innerText = B;
+
+    // Update button colors
+    document.getElementById('inputA')
+        .classList.toggle('active', A === 1);
+
+    document.getElementById('inputB')
+        .classList.toggle('active', B === 1);
+
+    // Display outputs
+    document.getElementById('sum').innerText = sum;
+    document.getElementById('carry').innerText = carry;
+
+    // Display binary addition
+    document.getElementById('calculation').innerText =
+        A + ' + ' + B;
+
+    // Highlight selected truth table row
+    highlightRow();
+}
+
+// 5. Highlight selected row
+function highlightRow() {
+
+    document.querySelectorAll('tbody tr').forEach(row => {
+        row.classList.remove('active-row');
+    });
+
+    const selectedRow =
+        document.getElementById('row' + A + B);
+
+    selectedRow.classList.add('active-row');
+}
+
+// 6. Reset inputs
+function resetAll() {
+
+    A = 0;
+    B = 0;
+
+    updateDisplay();
+}
+
+// 7. Initial display
+updateDisplay();
+
+</script>
+
+</body>
+</html>
